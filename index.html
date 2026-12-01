@@ -56,7 +56,17 @@
   .contact { background: var(--panel); border-radius: 8px; padding: 14px 16px; margin: 6px 0 12px; }
   .contact strong { font-size: 18px; }
   footer { color: var(--muted); font-size: 13px; padding: 24px 16px 40px; }
+  .step { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 20px; align-items: start; margin: 18px 0 8px; }
+  .step img { width: 100%; height: auto; border-radius: 6px; display: block; }
+  .step.wide { grid-template-columns: minmax(0, 1fr); }
+  .step.wide img { max-width: 760px; }
+  .step.mid { grid-template-columns: 380px minmax(0, 1fr); }
+  .step img.light-bg { background: #fff; }
+  .step h3 { margin-top: 0; }
   @media (max-width: 640px) {
+    .step, .step.mid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .step img { max-width: 320px; }
+    .step.wide img { max-width: 100%; }
     .picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     header img { width: 72px; }
     #viewer { height: 56vh; }
@@ -93,24 +103,88 @@
         Measuring it takes time: someone has to stand in the forest with a camera or a light sensor. We want a
         map of it for every Danish forest.</p>
 
-      <h3 class="below">From below: 360° photos</h3>
-      <p>In late summer 2026 field teams took 2,220 photos like these in 102 forests across Denmark, with a 360°
-        camera on a tripod 1.3 m above the ground. From each photo we take the view straight up, sort every pixel
-        into sky or canopy, and work out how much of the light from the sky reaches the camera: the diffuse light
-        from the whole sky, and the direct light along the sun's path from April to September. The numbers above
-        are diffuse light, as a share of the light in an open field.</p>
+      <p>So we measure light where people can stand, with photos, and teach the national laser scan to
+        estimate it everywhere else.</p>
+    </section>
 
-      <h3 class="above">From above: the national laser scan</h3>
-      <p>Denmark's airborne laser scan measures the height of the forest everywhere. Around each camera we
-        describe the canopy in rings out to 50 m, and along rays sent up from the camera through the canopy:
-        70 numbers for each spot.</p>
+    <section>
+      <h2>How it works</h2>
 
-      <h3>Linking the two</h3>
-      <p>Boosted regression trees learn the light in the photos from those 70 numbers. Tested on forests they
-        were not fitted to, they miss the photo by about 8 percentage points (a first result; the final test is
-        on photos kept aside until the end). Because the laser scan covers the whole country, the same trees can
-        then estimate the light on every 10 m of forest floor. We have made trial maps of a few square
-        kilometres; a map of all Danish forests comes next.</p>
+      <div class="step">
+        <img src="figures/sky.jpg" alt="">
+        <div>
+          <h3 class="below">1 · The photos</h3>
+          <p>Field teams set a 360° camera (DJI Osmo 360) on a tripod 1.3 m above the ground, with a board
+            marking north in view. They took 2,220 photos in 102 forests across Denmark in late summer 2026.
+            We turn each photo into the view straight up (a 4000 px fisheye picture) and sort every pixel into
+            sky or canopy by its blue channel. The picture shows the result for one photo: white is sky.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <img src="figures/sun.jpg" alt="">
+        <div>
+          <h3 class="below">2 · Light from the photo</h3>
+          <p>From the sky picture we work out three numbers, each as a share of the light in an open field.
+            Diffuse light: how much of the light from an evenly overcast sky reaches the ground. Direct light:
+            how much of the sun's beam gets through as the sun crosses the sky from April to September (the
+            yellow lines are its paths). Total light: the average of the two.</p>
+        </div>
+      </div>
+
+      <div class="step wide">
+        <img src="figures/laser_points.jpg" alt="">
+        <div>
+          <h3 class="above">3 · The laser scan</h3>
+          <p>Denmark's national airborne laser scan (Datafordeler, flown 2021–25) records the forest from above.
+            The picture is a 6 m slice through one stand, with the camera in yellow; the white line is the top
+            of the canopy. From the laser returns we make a map of canopy height in 0.5 m cells.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <img src="figures/rings.jpg" alt="">
+        <div>
+          <h3 class="above">4 · Canopy in rings</h3>
+          <p>Around each camera we describe the canopy height map in four rings, 0–5, 5–10, 10–25 and 25–50 m:
+            how tall the canopy is, how uneven, how much of the ground it covers, and where the gaps are. That
+            gives 51 numbers.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <img src="figures/rays_below.jpg" alt="">
+        <div>
+          <h3 class="above">5 · Rays from the camera</h3>
+          <p>We also send rays up from 1.5 m above the ground, through the upper half of the canopy, and count
+            the metres of canopy each one meets. The picture shows them as the camera would see them, north at
+            the bottom: dark cells meet more canopy. Summed by height in the sky, to the south and north, over
+            the whole sky and along the sun's paths (yellow outline), they give 19 more numbers. Hills that hide
+            part of the sky are allowed for afterwards.</p>
+        </div>
+      </div>
+
+      <div class="step mid">
+        <img src="figures/results.jpg" alt="" class="light-bg">
+        <div>
+          <h3>6 · Linking the two</h3>
+          <p>Boosted regression trees learn the light in the photos from the 70 laser numbers. To test them,
+            whole groups of nearby forests are left out in turn (five rounds), and each photo is predicted by
+            trees that never saw its forest. Each dot is one photo. For diffuse light the typical error is 7.6
+            percentage points, over 1,325 photos. This is a first result: the final test uses photos set aside
+            from the start, scored once after the last run.</p>
+        </div>
+      </div>
+
+      <div class="step wide">
+        <img src="figures/trial_map.jpg" alt="" class="light-bg">
+        <div>
+          <h3>7 · A trial map</h3>
+          <p>Because the laser scan covers the whole country, the trees can estimate light anywhere in a forest.
+            This trial covers one square kilometre of beech forest in eastern Jutland, in 10 m cells; the
+            cameras in it were left out when the trees were fitted. Next comes a map of all Danish forests.</p>
+        </div>
+      </div>
     </section>
 
     <section>
