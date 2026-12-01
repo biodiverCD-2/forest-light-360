@@ -158,9 +158,13 @@
           <h3 class="above">5. Rays from the camera</h3>
           <p>We also send rays up from a point 1.5 m above the ground, through the upper half of the canopy, and
             measure how many metres of canopy each ray passes through. The picture shows the rays as the camera
-            would see them, with north at the bottom; darker cells pass through more canopy. Summing the rays
-            according to their elevation in the sky, separately for the northern and southern halves, gives 19
-            additional metrics in all, covering both the entire sky and the sun's paths (yellow outline). Hills that block part of the sky are taken into account at
+            would see them, with north at the bottom; darker cells pass through more canopy. From the rays we
+            make 19 more numbers. Seven give the average metres of canopy in 10° bands of the sky, from straight
+            overhead down to 20° above the horizon, and two give it for the southern and the northern half of
+            the sky. Five describe the whole sky, weighted the way diffuse light is: the share of rays that meet
+            no canopy, the average metres of canopy, and the light let through if each metre of canopy dims it
+            at one of three set rates (the true rate is not known). The last five are the same, but along the
+            sun's paths (yellow outline) and weighted by the strength of the sun's beam. Hills that block part of the sky are taken into account at
             the end.</p>
         </div>
       </div>
