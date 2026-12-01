@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light on the forest floor</title>
+<meta name="description" content="Look around in 360° photos of Danish forests, and read how they are used to map the light that reaches the forest floor.">
+<link rel="stylesheet" href="vendor/pannellum-2.5.6/pannellum.css">
+<style>
+  :root {
+    --navy: #002546; --cyan: #37A0CB; --yellow: #FABB00;
+    --bg: #000000; --panel: #0d1620; --text: #F1EFE8; --muted: #A0A0A0; --line: #26313c;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "AU Passata", "Avenir Next", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px; line-height: 1.55;
+  }
+  a { color: var(--cyan); }
+  header { background: var(--navy); padding: 20px 16px 18px; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  header .wrap { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; }
+  header h1 { margin: 0; font-size: clamp(22px, 5vw, 34px); line-height: 1.15; font-weight: 700; }
+  header p { margin: 8px 0 0; color: #cfd6dd; font-size: 15px; }
+  header img { width: 96px; flex: none; margin-top: 4px; }
+  #viewer { width: 100%; height: 62vh; min-height: 320px; max-height: 640px; background: #111; }
+  .caption { padding: 12px 16px 4px; }
+  .caption .where { font-size: 19px; font-weight: 700; }
+  .caption .light { color: var(--yellow); font-weight: 700; }
+  .caption .hint { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .picker { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; padding: 10px 16px 6px; }
+  .picker button {
+    border: 2px solid transparent; border-radius: 6px; padding: 0; background: #111; cursor: pointer;
+    aspect-ratio: 2 / 1; background-size: cover; background-position: center; position: relative;
+  }
+  .picker button span {
+    position: absolute; left: 0; right: 0; bottom: 0; font: 700 13px/1.6 inherit; color: #fff;
+    background: rgba(0, 0, 0, 0.55); border-radius: 0 0 4px 4px;
+  }
+  .picker button[aria-pressed="true"] { border-color: var(--yellow); }
+  .picker button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+  .scale { margin: 2px 16px 0; height: 6px; border-radius: 3px;
+           background: linear-gradient(90deg, #0B1F33, #27500A, #639922, #97C459, #FABB00); }
+  .scale-words { display: flex; justify-content: space-between; margin: 2px 16px 0; color: var(--muted); font-size: 13px; }
+  main section { padding: 22px 16px 4px; border-top: 1px solid var(--line); margin-top: 22px; }
+  h2 { font-size: 22px; margin: 0 0 8px; }
+  h3 { font-size: 18px; margin: 18px 0 4px; }
+  .above { color: var(--cyan); } .below { color: var(--yellow); }
+  p { margin: 0 0 12px; max-width: 68ch; }
+  ul.links { list-style: none; padding: 0; margin: 0; }
+  ul.links li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .todo { color: var(--muted); }
+  .contact { background: var(--panel); border-radius: 8px; padding: 14px 16px; margin: 6px 0 12px; }
+  .contact strong { font-size: 18px; }
+  footer { color: var(--muted); font-size: 13px; padding: 24px 16px 40px; }
+  @media (max-width: 640px) {
+    .picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    header img { width: 72px; }
+    #viewer { height: 56vh; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Linking 360° ground photography and airborne laser scanning to map understory light across Danish forests</h1>
+      <p>Look around in six of our forests, darkest first.</p>
+    </div>
+    <img src="au_logo_white.png" alt="Aarhus University">
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div id="viewer" role="img" aria-label="360° photo of a Danish forest; drag to look around"></div>
+    <div class="caption" aria-live="polite">
+      <div class="where" id="where"></div>
+      <div id="light"></div>
+      <div class="hint">Drag or turn your phone to look around. Look up: that view is what we measure.</div>
+    </div>
+    <div class="picker" id="picker"></div>
+    <div class="scale" aria-hidden="true"></div>
+    <div class="scale-words" aria-hidden="true"><span>dark</span><span>bright</span></div>
+
+    <section>
+      <h2>Why light on the forest floor?</h2>
+      <p>How much light gets through the canopy decides which plants, mosses and young trees can grow underneath.
+        Measuring it takes time: someone has to stand in the forest with a camera or a light sensor. We want a
+        map of it for every Danish forest.</p>
+
+      <h3 class="below">From below: 360° photos</h3>
+      <p>In late summer 2026 field teams took 2,220 photos like these in 102 forests across Denmark, with a 360°
+        camera on a tripod 1.3 m above the ground. From each photo we take the view straight up, sort every pixel
+        into sky or canopy, and work out how much of the light from the sky reaches the camera: the diffuse light
+        from the whole sky, and the direct light along the sun's path from April to September. The numbers above
+        are diffuse light, as a share of the light in an open field.</p>
+
+      <h3 class="above">From above: the national laser scan</h3>
+      <p>Denmark's airborne laser scan measures the height of the forest everywhere. Around each camera we
+        describe the canopy in rings out to 50 m, and along rays sent up from the camera through the canopy:
+        70 numbers for each spot.</p>
+
+      <h3>Linking the two</h3>
+      <p>Boosted regression trees learn the light in the photos from those 70 numbers. Tested on forests they
+        were not fitted to, they miss the photo by about 8 percentage points (a first result; the final test is
+        on photos kept aside until the end). Because the laser scan covers the whole country, the same trees can
+        then estimate the light on every 10 m of forest floor. We have made trial maps of a few square
+        kilometres; a map of all Danish forests comes next.</p>
+    </section>
+
+    <section>
+      <h2>More</h2>
+      <ul class="links">
+        <li>Paper: <span class="todo">in preparation (link to follow)</span></li>
+        <li>Preprint: <span class="todo">link to follow</span></li>
+        <li>Code: <span class="todo">repository link to follow</span></li>
+        <li>Poster (PDF): <span class="todo">link to follow</span></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Contact</h2>
+      <div class="contact">
+        <strong>Charles Davison</strong><br>
+        Department of Ecoscience, Aarhus University<br>
+        <a href="mailto:cdavison@ecos.au.dk">cdavison@ecos.au.dk</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    Photos: <span class="todo">field teams and programme to be credited</span>. Laser scan: Danish Agency for
+    Climate Data (Datafordeler).
+  </div>
+</footer>
+
+<script src="vendor/pannellum-2.5.6/pannellum.js"></script>
+<script src="photos.js"></script>
+<script>
+  // a 6000 px picture where the graphics chip holds one that wide, else 4096 px (most phones)
+  function maxTexture() {
+    try {
+      const gl = document.createElement("canvas").getContext("webgl");
+      return gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 4096;
+    } catch (e) { return 4096; }
+  }
+  const SIZE = maxTexture() >= 8192 ? 6000 : 4096;
+  const src = p => "photos/" + p.id + "_" + SIZE + ".jpg";
+
+  const viewer = pannellum.viewer("viewer", {
+    default: { firstScene: PHOTOS[0].id, sceneFadeDuration: 600, autoLoad: true },
+    scenes: Object.fromEntries(PHOTOS.map(p => [p.id, {
+      type: "equirectangular", panorama: src(p), hfov: 100, pitch: 10, yaw: 0,
+      autoRotate: -2, autoRotateInactivityDelay: 4000, showControls: true
+    }]))
+  });
+
+  const picker = document.getElementById("picker");
+  function show(p) {
+    document.getElementById("where").textContent = p.forest + ", " + p.region + ": " + p.note;
+    document.getElementById("light").innerHTML =
+      'Diffuse light: <span class="light">' + p.isf + " %</span> of an open field";
+    for (const b of picker.children) b.setAttribute("aria-pressed", b.dataset.id === p.id);
+  }
+  for (const p of PHOTOS) {
+    const b = document.createElement("button");
+    b.dataset.id = p.id;
+    b.style.backgroundImage = "url(photos/" + p.id + "_thumb.jpg)";
+    b.setAttribute("aria-label", p.forest + ", " + p.region + ", " + p.isf + " % light");
+    b.innerHTML = "<span>" + p.isf + " %</span>";
+    b.addEventListener("click", () => { viewer.loadScene(p.id); show(p); });
+    picker.appendChild(b);
+  }
+  viewer.on("scenechange", id => show(PHOTOS.find(p => p.id === id)));
+  show(PHOTOS[0]);
+</script>
+</body>
+</html>
