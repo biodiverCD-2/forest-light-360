@@ -63,10 +63,20 @@
   .step.mid { grid-template-columns: 380px minmax(0, 1fr); }
   .step img.light-bg { background: #fff; }
   .step h3 { margin-top: 0; }
+  .measures { margin: 22px 0 8px; }
+  .measures table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
+  .measures th { text-align: left; color: var(--muted); font-weight: 400; font-size: 13px; padding: 6px 8px;
+                 border-bottom: 1px solid var(--line); }
+  .measures td { vertical-align: top; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+  .measures td:first-child { font-weight: 700; width: 28%; }
+  .measures td:nth-child(2) { color: var(--cyan); font-weight: 700; width: 12%; white-space: nowrap; }
+  .measures td span { color: var(--muted); font-weight: 400; font-size: 13px; }
   @media (max-width: 640px) {
     .step, .step.mid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .step img { max-width: 320px; }
     .step.wide img { max-width: 100%; }
+    .measures table { font-size: 14px; }
+    .measures td, .measures th { padding: 8px 4px; }
     .picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     header img { width: 72px; }
     #viewer { height: 56vh; }
@@ -102,7 +112,7 @@
       <p>How much light gets through the canopy decides which plants, mosses and young trees can grow underneath.
         Measuring it is slow, because someone has to stand in the forest with a camera or a light sensor, and we
         want a map of it for every Danish forest. So we measure light with photos at the spots we can visit, and
-        teach the national laser scan to estimate it everywhere else.</p>
+        use Denmark's national LiDAR survey to estimate it everywhere else.</p>
     </section>
 
     <section>
@@ -134,10 +144,10 @@
       <div class="step wide">
         <img src="figures/laser_points.jpg" alt="">
         <div>
-          <h3 class="above">3. The laser scan</h3>
-          <p>Denmark's national airborne laser scan, flown between 2021 and 2025 and downloaded from Datafordeler,
+          <h3 class="above">3. LiDAR from the air</h3>
+          <p>Denmark's national airborne LiDAR survey, flown between 2021 and 2025 and downloaded from Datafordeler,
             records the forest from above. The picture is a 6 m wide slice through one stand, with the camera in
-            yellow and the top of the canopy as a white line. From the laser returns we make a map of canopy
+            yellow and the top of the canopy as a white line. From the LiDAR returns we make a map of canopy
             height in 0.5 m cells.</p>
         </div>
       </div>
@@ -147,8 +157,10 @@
         <div>
           <h3 class="above">4. Canopy in rings</h3>
           <p>Around each camera we split that map into four rings: 0 to 5 m, 5 to 10 m, 10 to 25 m and 25 to
-            50 m. In each ring we record how tall and how uneven the canopy is and how much of the ground it
-            covers, and we note where the gaps lie around the camera. That gives 51 numbers.</p>
+            50 m. In each ring we describe how tall the canopy is, how much its height varies, and how much of
+            the ground it covers at different heights. Within 25 m of the camera we also describe the gaps: how
+            far away the nearest one is, how big they are and how many there are. That gives 51 metrics, listed
+            in the table further down.</p>
         </div>
       </div>
 
@@ -159,21 +171,45 @@
           <p>We also send rays up from a point 1.5 m above the ground, through the upper half of the canopy, and
             measure how many metres of canopy each ray passes through. The picture shows the rays as the camera
             would see them, with north at the bottom; darker cells pass through more canopy. From the rays we
-            make 19 more numbers. Seven give the average metres of canopy in 10° bands of the sky, from straight
-            overhead down to 20° above the horizon, and two give it for the southern and the northern half of
-            the sky. Five describe the whole sky, weighted the way diffuse light is: the share of rays that meet
-            no canopy, the average metres of canopy, and the light let through if each metre of canopy dims it
-            at one of three set rates (the true rate is not known). The last five are the same, but along the
-            sun's paths (yellow outline) and weighted by the strength of the sun's beam. Hills that block part of the sky are taken into account at
-            the end.</p>
+            get 19 more metrics: how much canopy lies at different heights in the sky and to the south and north,
+            and how much light is likely to get through, once for the whole sky and once for the sun's paths
+            (yellow outline). Hills that block part of the sky are taken into account at the end.</p>
         </div>
+      </div>
+
+      <div class="measures">
+        <h3 class="above">The 70 LiDAR metrics</h3>
+        <table>
+          <thead><tr><th>Group</th><th>How many</th><th>What they describe</th></tr></thead>
+          <tbody>
+            <tr><td>Canopy in rings<br><span>0 to 5, 5 to 10, 10 to 25 and 25 to 50 m</span></td><td>44<br><span>11 per ring</span></td>
+              <td>Mean, spread and maximum canopy height; the 25th, 50th, 75th and 95th percentile heights; the
+                share of the ring under canopy taller than 2, 5, 10 and 15 m</td></tr>
+            <tr><td>Gaps and structure<br><span>within 25 m</span></td><td>7</td>
+              <td>Canopy height right above the camera; distance to the nearest gap (at least 5 m²) and to the
+                nearest large gap (at least 100 m²); size of the largest gap; number of gaps; how patchy the
+                cover is; how rough the canopy surface is</td></tr>
+            <tr><td>Rays by height in the sky</td><td>7</td>
+              <td>Average metres of canopy the rays pass through, in 10° bands from straight overhead down to 20°
+                above the horizon</td></tr>
+            <tr><td>Rays to the south and north</td><td>2</td>
+              <td>Average metres of canopy in the southern and the northern half of the sky</td></tr>
+            <tr><td>Rays, whole sky</td><td>5</td>
+              <td>Share of rays that meet no canopy, average metres of canopy, and the light let through at three
+                assumed dimming rates per metre of canopy. The sky overhead counts for more than the sky near the
+                horizon, as it does for light reaching the ground</td></tr>
+            <tr><td>Rays, sun's paths</td><td>5</td>
+              <td>The same five, for the rays along the sun's paths from April to September, with each position
+                of the sun counted by the strength of its beam</td></tr>
+          </tbody>
+        </table>
       </div>
 
       <div class="step mid">
         <img src="figures/results.jpg" alt="" class="light-bg">
         <div>
           <h3>6. Linking the two</h3>
-          <p>Boosted regression trees learn the light in the photos from the 70 laser numbers. To test them we
+          <p>Boosted regression trees learn the light in the photos from the 70 LiDAR metrics. To test them we
             leave out whole groups of nearby forests in turn, five times, so that every photo is predicted by
             trees that never saw its forest. Each dot in the graph is one photo. For diffuse light the typical
             error is 7.6 percentage points across 1,325 photos. This is a first result. The final test uses
@@ -185,7 +221,7 @@
         <img src="figures/trial_map.jpg" alt="" class="light-bg">
         <div>
           <h3>7. A trial map</h3>
-          <p>The laser scan covers the whole country, so the trees can estimate light anywhere in a forest. This
+          <p>The LiDAR survey covers the whole country, so the trees can estimate light anywhere in a forest. This
             trial map covers one square kilometre of beech forest in eastern Jutland, in 10 m cells. The cameras
             inside it were left out when the trees were fitted. The next step is a map of all Danish forests.</p>
         </div>
@@ -212,7 +248,7 @@
 
 <footer>
   <div class="wrap">
-    Photos: <span class="todo">field teams and programme to be credited</span>. Laser scan: Danish Agency for
+    Photos: <span class="todo">field teams and programme to be credited</span>. LiDAR: Danish Agency for
     Climate Data (Datafordeler).
   </div>
 </footer>
