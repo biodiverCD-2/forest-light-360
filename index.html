@@ -110,8 +110,8 @@
     <section>
       <h2>Why light on the forest floor?</h2>
       <p>How much light gets through the canopy decides which plants, mosses and young trees can grow underneath.
-        Measuring it is slow, because someone has to stand in the forest with a camera or a light sensor, and we
-        want a map of it for every Danish forest. So we measure light with photos at the spots we can visit, and
+        Measuring it is slow, because someone has to stand in the forest with a camera or a light sensor. We
+        want a map of light conditions for all Danish forests. Therefore, we measure light with photos at the spots we can visit, and
         use Denmark's national LiDAR survey to estimate it everywhere else.</p>
     </section>
 
@@ -145,10 +145,9 @@
         <img src="figures/laser_points.jpg" alt="">
         <div>
           <h3 class="above">3. LiDAR from the air</h3>
-          <p>Denmark's national airborne LiDAR survey, flown between 2021 and 2025 and downloaded from Datafordeler,
-            records the forest from above. The picture is a 6 m wide slice through one stand, with the camera in
-            yellow and the top of the canopy as a white line. From the LiDAR returns we make a map of canopy
-            height in 0.5 m cells.</p>
+          <p>Denmark's national airborne LiDAR survey, flown between 2021 and 2025, records the forest from above. 
+            The picture is a 6 m wide slice through one stand, with the camera in yellow and the top of the canopy 
+            as a white line. From the LiDAR returns we make a map of canopy height in 0.5 m cells.</p>
         </div>
       </div>
 
@@ -211,9 +210,9 @@
           <h3>6. Linking the two</h3>
           <p>Boosted regression trees learn the light in the photos from the 70 LiDAR metrics. To test them we
             leave out whole groups of nearby forests in turn, five times, so that every photo is predicted by
-            trees that never saw its forest. Each dot in the graph is one photo. For diffuse light the typical
-            error is 7.6 percentage points across 1,325 photos. This is a first result. The final test uses
-            photos that were set aside at the start and are scored only once, after the last run.</p>
+            a model that never saw that forest. Each dot in the graph is one photo. For diffuse light the typical
+            error is 8.0 percentage points across 1,325 photos. This is a first result. The final test, after further tuning, uses
+            photos that were set aside (25%) at the start and are scored only once, after the last run.</p>
         </div>
       </div>
 
@@ -223,7 +222,7 @@
           <h3>7. A trial map</h3>
           <p>The LiDAR survey covers the whole country, so the trees can estimate light anywhere in a forest. This
             trial map covers one square kilometre of beech forest in eastern Jutland, in 10 m cells. The cameras
-            inside it were left out when the trees were fitted. The next step is a map of all Danish forests.</p>
+            inside it were left out when the model was fitted. The next step is a map of all Danish forests.</p>
         </div>
       </div>
     </section>
@@ -248,8 +247,8 @@
 
 <footer>
   <div class="wrap">
-    Photos: <span class="todo">field teams and programme to be credited</span>. LiDAR: Danish Agency for
-    Climate Data (Datafordeler).
+    Photos: <span class="todo">Danish Environment Agency (SGAV)</span>. LiDAR: Danish Agency for
+    Climate Data (KDS).
   </div>
 </footer>
 
